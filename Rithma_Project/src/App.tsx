@@ -1,7 +1,13 @@
-import Title from "./Title";
+import Card , {CardBody} from "./components/Card";
+
 
 function App() {
-  return <Title />;
+  
+  return <Card> 
+
+      <CardBody title="Hola mundo" text="Este es el texto"/> 
+
+   </Card>
 }
 
 export default App;
