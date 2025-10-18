@@ -1,13 +1,15 @@
-import Card , {CardBody} from "./components/Card";
-
+import Card, { CardBody } from "./components/Card";
+import List from "./components/List";
 
 function App() {
-  
-  return <Card> 
+  const list = ["Item 1", "Item 2", "Item 3"];
 
-      <CardBody title="Hola mundo" text="Este es el texto"/> 
-
-   </Card>
+  return (
+    <Card>
+      <CardBody title="Hola mundo" text="Este es el texto" />
+      <List data={list} />
+    </Card>
+  );
 }
 
 export default App;
