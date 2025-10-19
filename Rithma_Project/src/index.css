@@ -1,0 +1,9 @@
+.header {
+  height: 73px;
+  background: linear-gradient(
+    90deg,
+    #fff 8.17%,
+    #6340ff 53.37%,
+    #ff93f4 96.63%
+  );
+}
