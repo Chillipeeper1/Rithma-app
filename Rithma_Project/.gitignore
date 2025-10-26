@@ -22,3 +22,34 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# --- Credenciales y Archivos Sensibles ---
+# ¡NUNCA SUBAS TUS CLAVES SECRETAS!
+.env
+*.env
+
+# --- Datos de ML ---
+# No subas los datos, solo el código que los genera.
+*.parquet
+*.csv
+*.pkl
+
+# --- Dependencias de Node (Frontend) ---
+node_modules/
+.npm
+npm-debug.log
+
+# --- Python / Conda (Backend) ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints
+
+# --- Entornos Virtuales ---
+# Si creaste el entorno dentro del proyecto, ignóralo
+.venv/
+venv/
+env/
+
+# --- Archivos de IDE y OS ---
+.idea/
+.vscode/
