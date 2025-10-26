@@ -2,6 +2,7 @@ import os
 import time
 import base64
 import requests
+import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -27,6 +28,26 @@ HF_API_KEY = os.getenv("HF_API_KEY")
 #cache for Spotify token
 _spotify_token = None
 _spotify_token_expires_at = 0
+
+# Load song database
+try:
+    song_db = pd.read_csv("songs_with_clusters.parquet")
+except:
+    print("There is no song database available.")
+    song_db = pd.DataFrame()
+
+# Mapping emotions to clusters
+EMOTION_CLUSTER_MAP = {
+ "joy" : 0,
+  "sadness" : 1,
+ "anger" : 17,
+ "relaxed": 9,
+ "energetic": 17,
+  "inspired": 15,
+}
+
+DEFAULT_CLUSTER_ID = 0
+
 
 def get_spotify_token():
     global _spotify_token, _spotify_token_expires_at
@@ -80,7 +101,7 @@ def get_track_info(track_id: str):
 def get_emotion_from_text(user_text: str):
     if not HF_API_KEY:
         return {"error": "HF API key not set"}
-    url = "https://huggingface.co/logasanjeev/emotions-analyzer-bert"
+    url = "http://googleusercontent.com/huggingface.co/3"
     headers = {
         "Authorization": f"Bearer {HF_API_KEY}"
     }
