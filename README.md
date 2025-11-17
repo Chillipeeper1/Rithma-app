@@ -86,6 +86,19 @@ npm run dev
 
 The frontend will be available at: `http://localhost:5173`
 
+## Machine Learning Model
+
+The emotion detection system is powered by a K-Means clustering analysis of 14,306 songs from the FMA dataset. The complete development process is documented in:
+
+- **Notebook**: [`notebooks/Rithma_song_rec_sys_ml_train.ipynb`](notebooks/Rithma_song_rec_sys_ml_train.ipynb)
+- **Documentation**: [notebooks/README.md](notebooks/README.md)
+
+### Key Findings:
+- 7 distinct sonic clusters identified using K-Means
+- Emotion-to-audio-feature mapping created
+- Dynamic rules system for Spotify API recommendations
+
+
 
 ## Security
 
