@@ -179,11 +179,11 @@ Brief description of the changes
 ## Security
 
 **NEVER include:**
-- ❌ API credentials
-- ❌ Access tokens
-- ❌ Passwords
-- ❌ Private keys
-- ❌ `.env` files
+- API credentials
+- Access tokens
+- Passwords
+- Private keys
+- `.env` files
 
 **If you accidentally committed credentials:**
 1. ⚠️ Regenerate ALL credentials immediately
@@ -200,7 +200,7 @@ Brief description of the changes
 - Translations
 - Performance optimizations
 
-## ❓ Questions
+##  Questions
 
 If you have questions:
 1. Review the README.md
