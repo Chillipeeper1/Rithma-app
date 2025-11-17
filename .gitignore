@@ -13,3 +13,13 @@ node_modules/
 
 .idea/
 .vscode/
+
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Data files (too large for Git)
+notebooks/data/*.csv
+notebooks/data/*.parquet
+notebooks/data/*.pkl
