@@ -1,0 +1,15 @@
+
+node_modules/
+
+
+.env
+*.env
+
+
+*.parquet
+*.csv
+*.pkl
+
+
+.idea/
+.vscode/
