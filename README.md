@@ -47,7 +47,7 @@ HF_API_TOKEN=your_real_hf_token
 
 ⚠️ **IMPORTANT**: NEVER upload the `.env` file to Git. It's already included in `.gitignore`.
 
-## 🛠️ Installation
+##  Installation
 
 ### Backend (Python)
 
@@ -91,11 +91,11 @@ The frontend will be available at: `http://localhost:5173`
 
 This project follows security best practices:
 
-- ✅ Credentials in environment variables (`.env`)
-- ✅ `.env` included in `.gitignore`
-- ✅ `.env.example` as template without sensitive data
-- ✅ CORS configured for specific origins
-- ✅ No secrets exposed in code
+-  Credentials in environment variables (`.env`)
+- `.env` included in `.gitignore`
+-  `.env.example` as template without sensitive data
+-  CORS configured for specific origins
+-  No secrets exposed in code
 
 ## BEFORE PUSHING TO GITHUB
 
