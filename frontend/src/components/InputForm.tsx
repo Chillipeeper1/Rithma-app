@@ -1,88 +1,79 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import send from "../images/Group.svg";
+import React, { useState } from "react";
 
-interface Song {
-    song_name: string;
-    artist: string;
-    album_art_url: string;
-}
 export function InputForm({
   message,
   setMessage,
+  onSubmit,
+  isLoading: externalLoading,
 }: {
   message: string;
   setMessage: (msg: string) => void;
+  onSubmit: (text: string) => void;
+  isLoading?: boolean;
 }) {
-  const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState(false);
+  const [internalLoading, setInternalLoading] = useState(false);
 
-  const handleSend = async () => {
-     if (!message.trim()) return; // Prevent sending empty messages
+  const isLoading = externalLoading ?? internalLoading;
 
-    setIsLoading(true);
+  const submit = () => {
+    const text = message.trim();
+    if (!text) return;
+
+    if (externalLoading !== undefined) {
+      // El padre controla el loading: sólo llamamos onSubmit
+      onSubmit(text);
+      return;
+    }
+
+    setInternalLoading(true);
     try {
-        const response = await fetch('http://127.0.0.1:8000/recommend', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ text:message }),
-        });
-        const data: Song = await response.json();
-        navigate("/chat" , { state: { message, song : data } });
-    }catch (error) {
-        console.error("Error fetching recommendation:", error);
+      onSubmit(text);
     } finally {
-        setIsLoading(false);
+      setInternalLoading(false);
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-      if (e.key == "Enter") {
-          handleSend();
-      }
-  }
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submit();
+    }
+  };
 
   return (
-    <div
-      style={{
-        alignItems: "center",
-        marginTop: "90px",
-        display: "flex",
-        justifyContent: "center",
-        gap: "10px",
-      }}
-    >
+    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
       <input
         placeholder="I'm happy!"
         type="text"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        onKeyPress={handleKeyPress}
+        onKeyDown={handleKeyDown}
         disabled={isLoading}
         style={{
-          borderRadius: "30px",
+          borderRadius: "40px",
           padding: "10px 15px",
           border: "1px solid #ccc",
-          width: "720px",
-          height: "50px",
+          width: "100%",
+          height: "40px",
           background: "#DED7FF",
+          boxShadow: "0 4px 11.4px 0 rgba(0, 0, 0, 0.22)",
         }}
+        aria-label="Message input"
       />
-
       <button
-        onClick={handleSend}
+        type="button"
+        onClick={submit}
         disabled={isLoading}
         style={{
           background: "white",
           border: "none",
           cursor: "pointer",
-          padding: "0",
+          padding: 0,
           opacity: isLoading ? 0.6 : 1,
         }}
+        aria-label="Send message"
       >
-        <img src={send} alt="send logo" height="56" />
+        {/* Aquí podrías añadir un icono de enviar en el futuro */}
       </button>
     </div>
   );
