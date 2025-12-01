@@ -277,13 +277,11 @@ def getRecommendations(data: dict):
             "song_name": song_data.get("name"),
             "artist": song_data.get("artists")[0].get("name"),
             "album_art_url": song_data.get("album").get("images")[0].get("url") if song_data.get("album").get("images") else None,
-            "preview_url": song_data.get("preview_url")
+            "preview_url": song_data.get("preview_url"),
+            "spotify_url": song_data.get("external_urls", {}).get("spotify")
         }
         return response_to_frontend
 
     except Exception as e:
         print(f"Error formatting data from Spotify: {e}")
         return {"error": "Song data could not be formatted"}
-
-
-

@@ -4,21 +4,32 @@ export function InputForm({
   message,
   setMessage,
   onSubmit,
+  isLoading: externalLoading,
 }: {
   message: string;
   setMessage: (msg: string) => void;
   onSubmit: (text: string) => void;
+  isLoading?: boolean;
 }) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [internalLoading, setInternalLoading] = useState(false);
+
+  const isLoading = externalLoading ?? internalLoading;
 
   const submit = () => {
     const text = message.trim();
     if (!text) return;
-    setIsLoading(true);
+
+    if (externalLoading !== undefined) {
+      // El padre controla el loading: sólo llamamos onSubmit
+      onSubmit(text);
+      return;
+    }
+
+    setInternalLoading(true);
     try {
       onSubmit(text);
     } finally {
-      setIsLoading(false);
+      setInternalLoading(false);
     }
   };
 
@@ -41,11 +52,11 @@ export function InputForm({
         style={{
           borderRadius: "40px",
           padding: "10px 15px",
-            border: "1px solid #ccc",
+          border: "1px solid #ccc",
           width: "100%",
           height: "40px",
           background: "#DED7FF",
-            boxShadow: "0 4px 11.4px 0 rgba(0, 0, 0, 0.22)"
+          boxShadow: "0 4px 11.4px 0 rgba(0, 0, 0, 0.22)",
         }}
         aria-label="Message input"
       />
@@ -62,7 +73,7 @@ export function InputForm({
         }}
         aria-label="Send message"
       >
-
+        {/* Aquí podrías añadir un icono de enviar en el futuro */}
       </button>
     </div>
   );

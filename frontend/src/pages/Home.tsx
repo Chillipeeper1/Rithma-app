@@ -3,11 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import { InputForm } from "../components/InputForm";
 import { Logo } from "../components/Logo";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
 type Message = {
   id: string;
   userText: string;
   systemText: string;
   createdAt: number;
+  // datos opcionales de la canción recomendada
+  songName?: string;
+  artist?: string;
+  albumArtUrl?: string | null;
+  previewUrl?: string | null;
+  spotifyUrl?: string | null;
 };
 
 type Conversation = {
@@ -21,31 +29,117 @@ function Home() {
   const [message, setMessage] = useState("");
   const [currentMessages, setCurrentMessages] = useState<Message[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  const handleSubmit = (text: string) => {
+  const handleSubmit = async (text: string) => {
     const userText = text.trim();
     if (!userText) return;
-    const systemText = `Here are some recommendations based on: "${userText}".`;
-    const msg: Message = {
-      id: `${Date.now()}`,
+
+    // Limpiar error anterior y activar loading
+    setErrorMessage(null);
+    setIsLoading(true);
+
+    // Mensaje del usuario
+    const userMsg: Message = {
+      id: `${Date.now()}-user`,
       userText,
-      systemText,
+      systemText: "",
       createdAt: Date.now(),
     };
-    setCurrentMessages((prev) => [...prev, msg]);
+    setCurrentMessages((prev) => [...prev, userMsg]);
     setMessage("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/recommend`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: userText }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error del servidor: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log("Respuesta backend /recommend:", data);
+
+      if (data.error) {
+        const fallback = `Lo siento, no pude obtener una recomendación ahora mismo. (${data.error})`;
+        const systemMsg: Message = {
+          id: `${Date.now()}-sys-error`,
+          userText: "",
+          systemText: fallback,
+          createdAt: Date.now(),
+        };
+        setCurrentMessages((prev) => [...prev, systemMsg]);
+        setErrorMessage(data.error);
+      } else {
+        const { song_name, artist, album_art_url, preview_url, spotify_url } = data;
+        const systemText = song_name && artist
+          ? `Te recomiendo: "${song_name}" de ${artist}.`
+          : "Aquí tienes una recomendación basada en cómo te sientes.";
+
+        const systemMsg: Message = {
+          id: `${Date.now()}-sys`,
+          userText: "",
+          systemText,
+          createdAt: Date.now(),
+          songName: song_name,
+          artist,
+          albumArtUrl: album_art_url,
+          previewUrl: preview_url,
+          spotifyUrl: spotify_url,
+        };
+        setCurrentMessages((prev) => [...prev, systemMsg]);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error desconocido";
+      const systemMsg: Message = {
+        id: `${Date.now()}-sys-fetch-error`,
+        userText: "",
+        systemText: `Lo siento, hubo un problema al contactar el servidor. (${msg})`,
+        createdAt: Date.now(),
+      };
+      setCurrentMessages((prev) => [...prev, systemMsg]);
+      setErrorMessage(msg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const startNewChat = () => {
     if (currentMessages.length > 0) {
-      const conv: Conversation = {
+      const newConv: Conversation = {
         id: `${Date.now()}`,
         createdAt: Date.now(),
         title: currentMessages[0].userText,
         messages: currentMessages,
       };
-      setConversations((prev) => [conv, ...prev]);
+
+      // Evitar duplicar el mismo chat como reciente
+      const lastConv = conversations[0];
+      const isSameAsLast =
+        lastConv &&
+        lastConv.messages.length === newConv.messages.length &&
+        lastConv.messages.every((msg, index) => {
+          const other = newConv.messages[index];
+          return (
+            msg.userText === other.userText &&
+            msg.systemText === other.systemText &&
+            msg.songName === other.songName &&
+            msg.artist === other.artist &&
+            msg.albumArtUrl === other.albumArtUrl &&
+            msg.previewUrl === other.previewUrl
+          );
+        });
+
+      if (!isSameAsLast) {
+        setConversations((prev) => [newConv, ...prev]);
+      }
     }
     setCurrentMessages([]);
     setMessage("");
@@ -117,34 +211,83 @@ function Home() {
             <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "16px", paddingRight: "4px" }}>
               {currentMessages.map((item) => (
                 <div key={item.id} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <div
-                      style={{
-                        maxWidth: "70%",
-                        background: "#6340FF",
-                        color: "#FFFFFF",
-                        padding: "12px 16px",
-                        borderRadius: "16px 16px 4px 16px",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                      }}
-                    >
-                      {item.userText}
+                  {item.userText && (
+                    <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                      <div
+                        style={{
+                          maxWidth: "70%",
+                          background: "#6340FF",
+                          color: "#FFFFFF",
+                          padding: "12px 16px",
+                          borderRadius: "16px 16px 4px 16px",
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                        }}
+                      >
+                        {item.userText}
+                      </div>
                     </div>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "flex-start" }}>
-                    <div
-                      style={{
-                        maxWidth: "70%",
-                        background: "#F5F5F7",
-                        color: "#222222",
-                        padding: "12px 16px",
-                        borderRadius: "16px 16px 16px 4px",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-                      }}
-                    >
-                      {item.systemText}
+                  )}
+                  {item.systemText && (
+                    <div style={{ display: "flex", justifyContent: "flex-start" }}>
+                      <div
+                        style={{
+                          maxWidth: "70%",
+                          background: "#F5F5F7",
+                          color: "#222222",
+                          padding: "12px 16px",
+                          borderRadius: "16px 16px 16px 4px",
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                          display: "flex",
+                          gap: "12px",
+                          alignItems: "center",
+                        }}
+                      >
+                        {item.albumArtUrl && (
+                          <img
+                            src={item.albumArtUrl}
+                            alt={item.songName || "Album art"}
+                            style={{ width: "56px", height: "56px", borderRadius: "12px", objectFit: "cover" }}
+                          />
+                        )}
+                        <div>
+                          <div>{item.systemText}</div>
+                          {item.songName && item.artist && (
+                            <div style={{ marginTop: "4px", fontSize: "13px", color: "#666" }}>
+                              {item.songName} · {item.artist}
+                            </div>
+                          )}
+                          {item.previewUrl && (
+                            <audio
+                              src={item.previewUrl}
+                              controls
+                              style={{ marginTop: "8px", width: "100%" }}
+                            />
+                          )}
+                          {item.spotifyUrl && (
+                            <a
+                              href={item.spotifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: "inline-block",
+                                marginTop: "8px",
+                                padding: "8px 14px",
+                                borderRadius: "999px",
+                                background: "#1DB954",
+                                color: "#FFFFFF",
+                                fontSize: "13px",
+                                fontWeight: 500,
+                                textDecoration: "none",
+                                fontFamily: "Poppins, sans-serif",
+                              }}
+                            >
+                              Abrir en Spotify
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               ))}
               <div ref={messagesEndRef} />
@@ -169,8 +312,18 @@ function Home() {
                 How are you <span style={{ color: "#6340FF" }}>feeling</span> today?
               </h2>
               <div style={{ width: "100%", maxWidth: "720px" }}>
-                <InputForm message={message} setMessage={setMessage} onSubmit={handleSubmit} />
+                <InputForm
+                  message={message}
+                  setMessage={setMessage}
+                  onSubmit={handleSubmit}
+                  isLoading={isLoading}
+                />
               </div>
+              {errorMessage && (
+                <p style={{ color: "#FF4D4F", marginTop: "8px", fontSize: "14px" }}>
+                  {errorMessage}
+                </p>
+              )}
             </div>
           )}
 
@@ -184,7 +337,17 @@ function Home() {
                   margin: "0 auto",
                 }}
               >
-                <InputForm message={message} setMessage={setMessage} onSubmit={handleSubmit} />
+                <InputForm
+                  message={message}
+                  setMessage={setMessage}
+                  onSubmit={handleSubmit}
+                  isLoading={isLoading}
+                />
+                {errorMessage && (
+                  <p style={{ color: "#FF4D4F", marginTop: "8px", fontSize: "14px" }}>
+                    {errorMessage}
+                  </p>
+                )}
               </div>
             </div>
           )}
